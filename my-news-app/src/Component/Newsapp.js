@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Card from "./Card";
 import "../index.css";
 
@@ -7,23 +7,23 @@ const Newsapp = () => {
   const [newsdata, setNewsdata] = useState([]);
   const Api_key = "087527ed4f9648e69d4406d0b1628411";
 
-  // ✅ Jab bhi search change ho, API call ho
-  useEffect(() => {
-    getdata();
-  }, [search]);
-
-  const getdata = async () => {
+  // ✅ getdata ko memoize kiya
+  const getdata = useCallback(async () => {
     try {
       const response = await fetch(
         `https://newsapi.org/v2/everything?q=${search}&apiKey=${Api_key}`
       );
       const jsondata = await response.json();
-      console.log(jsondata.articles);
       setNewsdata(jsondata.articles || []);
     } catch (error) {
       console.error("Error fetching news:", error);
     }
-  };
+  }, [search, Api_key]);
+
+  // ✅ ESLint happy
+  useEffect(() => {
+    getdata();
+  }, [getdata]);
 
   const handleinput = (e) => {
     setSearch(e.target.value);
@@ -36,8 +36,8 @@ const Newsapp = () => {
         <div className="logo">Trendy News By Mushahid</div>
 
         <ul className="nav-links">
-          <li><a href="#">All News</a></li>
-          <li><a href="#">Trending</a></li>
+          <li><button className="link-btn">All News</button></li>
+          <li><button className="link-btn">Trending</button></li>
         </ul>
 
         <div className="search-container">
@@ -51,11 +51,10 @@ const Newsapp = () => {
       </nav>
 
       {/* Headline */}
-    <div className="head">
-  <h2>🔥 Trending News</h2>
-  <p>Stay informed with the latest updates around the world</p>
-</div>
-
+      <div className="head">
+        <h2>🔥 Trending News</h2>
+        <p>Stay informed with the latest updates around the world</p>
+      </div>
 
       {/* Category buttons */}
       <div className="category-btn">
@@ -83,19 +82,28 @@ const Newsapp = () => {
           <h2>Trendy News</h2>
           <p>Stay informed with the latest headlines around the world.</p>
 
+          {/* ❌ <a href="#"> hata diya */}
           <div className="footer-links">
-            <a href="#">About</a>
-            <a href="#">Contact</a>
-            <a href="#">Privacy Policy</a>
-            <a href="#">Terms</a>
+            <button className="link-btn">About</button>
+            <button className="link-btn">Contact</button>
+            <button className="link-btn">Privacy Policy</button>
+            <button className="link-btn">Terms</button>
           </div>
 
           {/* Social Icons */}
           <div className="social-icons">
-            <a href="#"><i className="fab fa-facebook-f"></i></a>
-            <a href="#"><i className="fab fa-twitter"></i></a>
-            <a href="#"><i className="fab fa-instagram"></i></a>
-            <a href="#"><i className="fab fa-linkedin-in"></i></a>
+            <a href="https://facebook.com" target="_blank" rel="noreferrer">
+              <i className="fab fa-facebook-f"></i>
+            </a>
+            <a href="https://twitter.com" target="_blank" rel="noreferrer">
+              <i className="fab fa-twitter"></i>
+            </a>
+            <a href="https://instagram.com" target="_blank" rel="noreferrer">
+              <i className="fab fa-instagram"></i>
+            </a>
+            <a href="https://linkedin.com" target="_blank" rel="noreferrer">
+              <i className="fab fa-linkedin-in"></i>
+            </a>
           </div>
 
           <p className="footer-bottom">
